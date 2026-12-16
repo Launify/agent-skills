@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launify checkout example</title>
+  <!--
+    1. Put your API key into new Launify(...) below.
+    2. Allow the domain you open this page from, e.g. localhost, and serve it over http(s), not file://
+    3. Map the fields by id in the Launify administration:
+       input  address -> street    output street   -> street
+                                   output city     -> city
+                                   output postcode -> zip
+       input  email   -> email     output email    -> email
+       input  phone   -> phone
+  -->
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 26rem; padding: 0 1rem; }
+    label { display: block; margin-top: 1rem; }
+    input, select { box-sizing: border-box; font: inherit; padding: .6rem; width: 100%; }
+    button { font: inherit; margin-top: 1.5rem; padding: .7rem 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>Delivery details</h1>
+  <form id="checkout">
+    <label>Country
+      <select id="country" name="country">
+        <option value="CZ">Czechia</option>
+        <option value="SK">Slovakia</option>
+        <option value="PL">Poland</option>
+        <option value="DE">Germany</option>
+      </select>
+    </label>
+    <label>Street and number <input id="street" name="street" required></label>
+    <label>City <input id="city" name="city" required></label>
+    <label>Postcode <input id="zip" name="zip" required></label>
+    <label>E-mail <input id="email" name="email" type="email" required></label>
+    <label>Phone <input id="phone" name="phone" type="tel"></label>
+    <button>Continue</button>
+  </form>
+
+  <script>
+    (function () {
+      var script = document.createElement("script");
+      script.src = "https://cdn.launify.com/launify.min.js";
+      script.async = true;
+      script.onload = function () {
+        var country = document.getElementById("country");
+        var launify = new Launify("YOUR_API_KEY", function (address) {
+          console.log("Selected address", address);
+        });
+        launify.updateCountry(country.value);
+        launify.init();
+        country.addEventListener("change", function () { launify.updateCountry(country.value); });
+      };
+      document.head.appendChild(script);
+    })();
+
+    document.getElementById("checkout").addEventListener("submit", function (e) {
+      e.preventDefault();
+      console.log("Submitted", Object.fromEntries(new FormData(e.target)));
+    });
+  </script>
+</body>
+</html>

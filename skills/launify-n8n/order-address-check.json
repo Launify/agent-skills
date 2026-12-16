@@ -1,0 +1,162 @@
+{
+  "name": "Launify: check order address",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "order-address-check",
+        "options": {}
+      },
+      "id": "a1",
+      "name": "New order",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "0d1f6f2e-5b0c-4f4e-9a53-1c5e7c2a9b10"
+    },
+    {
+      "parameters": {
+        "resource": "address",
+        "operation": "autocomplete",
+        "s": "={{ $json.body.street }}, {{ $json.body.city }}",
+        "country": "={{ $json.body.country }}"
+      },
+      "id": "a2",
+      "name": "Search address",
+      "type": "@launify/n8n-nodes-launify.launify",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $('New order').first().json.body;\nconst clean = (v) => String(v ?? '').normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst numbers = (v) => (String(v ?? '').match(/(\\d+\\s?[a-z]?)(\\s?\\/\\s?\\d+\\s?[a-z]?)?\\s*$/i)?.[0] ?? '').split('/').map(clean).filter(Boolean);\n\nconst items = $input.all().map((i) => i.json);\nconst candidates = items.filter((a) => a.street && a.country === order.country);\nconst typed = numbers(order.street);\nconst typedName = clean(String(order.street ?? '').replace(/[\\s,]*\\d+\\s?[a-z]?(\\s?\\/\\s?\\d+\\s?[a-z]?)?\\s*$/i, ''));\nconst match = candidates.find((a) => clean(a.postcode) === clean(order.postcode)\n  && clean(a.details?.street || a.street.replace(/\\s\\S+$/, '')) === typedName\n  && typed.length > 0\n  && typed.every((n) => [a.details?.housenumber, a.details?.orientationnumber, ...numbers(a.street)].map(clean).includes(n)));\nconst best = match ?? candidates[0];\nconst failed = items.some((i) => i.error);\n\nreturn [{ json: {\n  order,\n  status: failed ? 'not_checked' : match ? 'match' : best ? 'different' : 'not_found',\n  suggestion: best ? { street: best.street, city: best.city, postcode: best.postcode } : null,\n} }];"
+      },
+      "id": "a3",
+      "name": "Compare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "match",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a4",
+      "name": "Address matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a5",
+      "name": "Continue to shipping",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a6",
+      "name": "Ask a person",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "New order": {
+      "main": [
+        [
+          {
+            "node": "Search address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search address": {
+      "main": [
+        [
+          {
+            "node": "Compare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare": {
+      "main": [
+        [
+          {
+            "node": "Address matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Address matches?": {
+      "main": [
+        [
+          {
+            "node": "Continue to shipping",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask a person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

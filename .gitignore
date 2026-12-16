@@ -1,0 +1,6 @@
+.env*
+*.launify.csv
+sample.csv
+node_modules/
+screenshots/
+.DS_Store

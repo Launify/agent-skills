@@ -1,0 +1,12 @@
+{
+  "name": "launify",
+  "owner": { "name": "Launify", "email": "info@launify.com" },
+  "metadata": { "description": "Launify skills for Claude and AI agents" },
+  "plugins": [
+    {
+      "name": "launify",
+      "source": "./",
+      "description": "Address autocomplete, company lookup, e-mail and phone validation: registration, checkout integration, API, data cleanup, n8n and troubleshooting."
+    }
+  ]
+}
