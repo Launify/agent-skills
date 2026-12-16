@@ -1,6 +1,6 @@
 {
   "name": "launify",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Skills for Claude and AI agents that use Launify: address autocomplete, company lookup, e-mail and phone validation, from registration to a working checkout.",
   "author": { "name": "Launify", "url": "https://launify.com" },
   "homepage": "https://launify.com",
